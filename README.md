@@ -31,7 +31,7 @@ The game asks two questions and does not answer them:
 
 ## How it plays
 
-- **Three inner voices.** *The Teacher*, *The Passerby* and *The Lens* argue in your head at every key moment. None of them is the right one.
+- **Three inner voices.** *The Teacher*, *The Outsider* and *The Lens* argue in your head at every key moment. None of them is the right one.
 - **Hidden trust.** There is no meter on screen. Mai shows you how she feels by what she calls you, whether she comes to find you, and whether she keeps the braid you made her.
 - **A camera you may never use.** You brought a camera to make a documentary about the summer. What you choose to film comes back at the end, clear and far away. What you didn't film survives only as fragments.
 - **A countdown.** A small calendar in the corner counts the days you have left.
