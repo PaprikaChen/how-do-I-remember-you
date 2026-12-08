@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Branching Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#121b24; --bg2:#182532; --grid:#1d2c3a; --ink:#e8e4da; --muted:#8fa0ae; --line:#6f8597;
+  --card-ink:#1b232b;
+  --z-pre:#c7cfd6;  --z-pre-d:#5b6b78;
+  --z-school:#cde3b0; --z-school-d:#4f7a2c;
+  --z-hill:#f1d68c; --z-hill-d:#9a7413;
+  --z-rain:#a3c6e8; --z-rain-d:#2f5f8f;
+  --z-bye:#f2ad8f; --z-bye-d:#a44b26;
+  --z-city:#d9c8f0; --z-city-d:#6a4b9a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:12px;line-height:1.45;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;}
+header{max-width:1400px;margin:0 auto;padding:36px 16px 10px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:36px;margin:0;letter-spacing:.005em}
+h1 small{font-size:15px;font-weight:500;letter-spacing:.05em;color:var(--muted);margin-left:14px}
+.sub{color:var(--muted);margin:6px 0 16px;font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:11.5px}
+.legend .sw{display:inline-flex;align-items:center;gap:6px}
+.legend .chip{width:30px;height:15px;border-radius:4px;display:inline-block}
+.legend .k{width:30px;height:15px;border-radius:4px;display:inline-block;background:#e8e4da22}
+.legend .div{width:1px;height:16px;background:#ffffff22}
+.scroll{overflow-x:auto;padding-bottom:40px}
+#map{position:relative;width:1400px;margin:0 auto;padding:10px 0 0}
+#wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.flow{position:relative;margin-left:240px;width:1060px}
+.row{display:flex;justify-content:center;align-items:stretch;gap:26px;margin:0 0 34px;position:relative}
+.row.tight{margin-bottom:22px}
+.rowlabel{position:absolute;top:-19px;left:0;right:0;text-align:center;font-family:"JetBrains Mono",monospace;
+  font-size:10.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.rowlabel span{background:var(--bg);padding:0 8px;border-radius:4px}
+.rowlabel b{color:var(--ink);font-weight:600}
+.act{margin:44px 0 30px;display:flex;align-items:center;gap:14px}
+.act::before,.act::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#ffffff30,transparent)}
+.act span{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:18px;letter-spacing:.03em;white-space:nowrap}
+.act em{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--muted);letter-spacing:.1em;margin-left:10px}
+.day{position:absolute;left:-196px;width:100px;font-family:Fraunces,Georgia,serif;font-size:12px;color:var(--muted);text-align:left;line-height:1.2}
+.day b{display:block;color:var(--ink);font-size:15px}
+.spine{position:absolute;left:29px;top:0;bottom:0;width:2px;background:repeating-linear-gradient(#ffffff25 0 6px,transparent 6px 12px)}
+.dot{position:absolute;left:-217px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--ink);margin-top:3px}
+
+.node{position:relative;z-index:2;width:230px;background:var(--zc);color:var(--card-ink);border-radius:10px;padding:8px 11px 9px;
+  box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.node .who{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;color:var(--zd);text-transform:uppercase;display:flex;gap:6px;align-items:center}
+.node h4{margin:1px 0 2px;font-size:13px;font-weight:700;font-family:Fraunces,Georgia,serif}
+.node p{margin:0;font-size:11.2px;color:#2f3a44}
+.node .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-family:"JetBrains Mono",monospace;font-size:9.6px;padding:1px 5px;border-radius:3px;line-height:1.5;white-space:nowrap}
+.tag.set{background:var(--card-ink);color:var(--zc)}
+.tag.read{border:1px solid var(--zd);color:var(--zd)}
+.tag.up{background:#2f7d4f;color:#fff}
+.tag.down{background:#b8443a;color:#fff}
+.tag.timer{background:#fff8;color:#7a1f1f;border:1px dashed #7a1f1f}
+.tag.film{background:#1b232b;color:#ffd76a}
+.node .var{margin-top:5px;padding-top:5px;border-top:1px dashed color-mix(in srgb,var(--zd) 45%,transparent);font-size:10.8px;color:#36414b}
+.node .var div{margin:2px 0}
+.node .var code{font-family:"JetBrains Mono",monospace;font-size:9.6px;color:var(--zd)}
+
+.opt{width:200px;border:2.5px solid var(--zd);background:color-mix(in srgb,var(--zc) 85%,#fff)}
+.opt .who::before{content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--zd);display:inline-block}
+.opt.sm{width:150px}
+.cond{border:1.6px dashed var(--zd);background:color-mix(in srgb,var(--zc) 60%,var(--bg2));color:var(--ink)}
+.cond h4{color:var(--ink)} .cond p,.cond .var{color:#c9d1d6} .cond .who{color:var(--zc)}
+.cond .tag.read{border-color:var(--zc);color:var(--zc)} .cond .tag.set{background:var(--zc);color:var(--card-ink)}
+.cond .var code{color:var(--zc)}
+.game{outline:2px solid var(--zd);outline-offset:3px}
+.jdot{width:10px;height:10px;border-radius:50%;background:#6f8597;position:relative;z-index:2}
+.photo{width:190px;background:#1b232b;color:var(--ink);border:1.5px solid #ffd76a;border-radius:6px}
+.photo h4{color:#ffd76a} .photo p{color:#c3c8cc} .photo .who{color:#ffd76a}
+.end{width:178px;background:#f6efe2;border-radius:3px;padding:16px 11px 16px;
+  background-image:radial-gradient(circle,#121b24 2.6px,transparent 3px),radial-gradient(circle,#121b24 2.6px,transparent 3px);
+  background-size:14px 14px,14px 14px;background-position:3px -4px,3px calc(100% + 4px);background-repeat:repeat-x;
+  border-left:6px solid var(--zd);border-right:6px solid var(--zd)}
+.end .who{color:var(--zd)}
+.row.ends{gap:12px}.row.ends .end{width:142px;padding-left:9px;padding-right:9px}
+.row.ends .tag{white-space:normal}
+.row.ends{gap:10px}.row.ends .end{width:120px;padding:16px 8px}
+.wide{width:420px}.wider{width:560px}.full{width:820px}
+.note{position:absolute;font-size:10.5px;color:var(--muted);width:150px;line-height:1.35}
+.trustbox{border:1px solid #ffffff30;border-radius:10px;padding:10px 12px;background:#0d151dcc;font-size:11px;width:820px;margin:0 auto 34px;color:#c9d1d6}
+.trustbox b{color:var(--ink)}
+.trustbox table{border-collapse:collapse;width:100%;margin-top:6px}
+.trustbox td{padding:2px 6px;border-top:1px solid #ffffff14;font-family:"JetBrains Mono",monospace;font-size:10.5px}
+.trustbox td:nth-child(odd){font-family:"IBM Plex Sans";color:var(--ink)}
+.node .tag{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+footer{max-width:1400px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:11px}
+</style>
+</head>
+<body>
+<header>
+  <h1>How Do I Remember You<small>branching map · key choices only · 8 endings</small></h1>
+  <div class="sub">Simplified from <code>story/bilingual_script.md</code> (12-07). Card color = card type. Colored lines on the sides = an earlier choice read later.</div>
+  <div class="legend" id="legend"></div>
+</header>
+<div class="scroll"><div id="map"><svg id="wires"></svg><div class="spine"></div><div class="flow" id="flow"></div></div></div>
+<footer>Flavor-only choices, “capture or just watch” photo moments and follow-up dilemmas inside each Chapter Six plan are left out. Endings are drawn right under the plans that lead to them; in the game they play after the film contest.</footer>
+
+<script>
+const Z={pre:["--z-pre","--z-pre-d"],school:["--z-school","--z-school-d"],hill:["--z-hill","--z-hill-d"],rain:["--z-rain","--z-rain-d"],bye:["--z-bye","--z-bye-d"],city:["--z-city","--z-city-d"]};
+const ZN={pre:"Prologue",school:"Village school",hill:"Mountains",rain:"Rainy night",bye:"Last four days",city:"City / epilogue"};
+
+/* row types: act | row ; node kinds: scene opt cond game dot
+   tags: s=set r=read up/down=trust t=timer */
+const R=[
+ {act:"Prologue",day:["Before","sophomore summer"]},
+ {n:[{id:"pro",z:"pre",w:"wide",who:"Cold open → Prologue",h:"A month teaching at a mountain village school",p:"Dad's old film camera, five frames left."}]},
+
+ {act:"Chapter One · The Line",day:["Day 1",""]},
+ {label:"Meeting Mai",n:[
+   {id:"fc1",k:"opt",z:"school",h:"Ask her what happened."},
+   {id:"fc2",k:"opt",z:"school",h:"Ask the boys first."},
+   {id:"fc3",k:"opt",z:"school",h:"Introduce myself."}]},
+ {label:"Villagers outside the shop",n:[
+   {id:"gv1",k:"opt",z:"school",h:"Say hello."},
+   {id:"gv2",k:"opt",z:"school",h:"Walk past."}]},
+
+ {act:"Chapter Two · The Lens",day:["Days 2–4",""]},
+ {n:[{id:"braid",k:"game",z:"school",who:"minigame",h:"Braid Mai's hair",p:"Other kids keep calling me away.",t:[["up","never leave her: trust +1"]]}]},
+ {label:"First photo",n:[
+   {id:"cam1",k:"opt",z:"school",h:"Make Mai my subject."},
+   {id:"cam2",k:"opt",z:"school",h:"Shoot the empty classroom."}]},
+
+ {act:"Chapter Three · The Hilltop",day:["Day 5","Mai's home"]},
+ {label:"Grandpa can't walk",n:[
+   {id:"gp1",k:"opt",z:"hill",h:"Photograph Grandpa.",t:[["down","trust −1"]]},
+   {id:"gp2",k:"opt",z:"hill",h:"Leave the camera in my bag."}]},
+
+ {act:"Chapter Four · The Pebble",day:["Day 17","the river"]},
+ {label:"Where her sister drowned",n:[
+   {id:"rv1",k:"opt",z:"hill",sm:1,h:"Stand with her.",t:[["up","trust +1"]]},
+   {id:"rv2",k:"opt",z:"hill",sm:1,h:"Ask what happened."},
+   {id:"rv3",k:"opt",z:"hill",sm:1,h:"Raise the camera."}]},
+
+ {act:"Chapter Five · The Window",day:["Day 27","storm"]},
+ {label:"Maizai is missing",n:[
+   {id:"rn1",k:"opt",z:"rain",h:"“Let's wait for the rain to stop.”",t:[["down","trust −2"]]},
+   {id:"rn2",k:"opt",z:"rain",h:"“We'll go right now.”"}]},
+ {label:"A man is beating Maizai",n:[
+   {id:"ac1",k:"opt",z:"rain",sm:1,h:"Wait for the other teachers.",t:[["t","9s"]]},
+   {id:"ac2",k:"opt",z:"rain",sm:1,h:"Rush in.",t:[["t","9s"]]},
+   {id:"ac3",k:"opt",z:"rain",sm:1,h:"Stay out of it.",t:[["t","9s"]]}],to:{ac1:["w"],ac2:["r"],ac3:["s"]}},
+ {n:[
+   {id:"w",k:"cond",z:"rain",sm:1,h:"Maizai is injured",t:[["up","trust +2"]]},
+   {id:"r",k:"cond",z:"rain",sm:1,h:"Maizai is unhurt",t:[["up","trust +3"]]},
+   {id:"s",k:"cond",z:"rain",sm:1,h:"Maizai dies"}],to:{w:["j5"],r:["j5"],s:["lie1","lie2"]}},
+ {label:"What to tell Mai",n:[
+   {id:"j5",k:"dot"},
+   {id:"lie1",k:"opt",z:"rain",sm:1,h:"The truth.",t:[["up","trust +1"]]},
+   {id:"lie2",k:"opt",z:"rain",sm:1,h:"“She probably wandered off.”"}]},
+
+ {act:"Chapter Six · One Side",day:["Days 27–30","last four days"]},
+ {label:"Only time for one side",n:[
+   {id:"grp",k:"opt",z:"bye",w:"wide",h:"Do something for the whole village.",p:"Every plan meets pushback from the village."},
+   {id:"mai",k:"opt",z:"bye",w:"wide",h:"Do something for Mai's family.",p:"Ends with “Will you come back next year?”"}],to:{grp:["g1","g2","g3"],mai:["ma1","ma2","ma3"]}},
+ {n:[
+   {id:"g1",k:"opt",z:"bye",sm:1,h:"Cook a feast.",p:"Parents bring gifts in return."},
+   {id:"g2",k:"opt",z:"bye",sm:1,h:"Buy books.",p:"“They're not on the test.”"},
+   {id:"g3",k:"opt",z:"bye",sm:1,h:"Fundraise for a bus.",p:"Post the kids' faces?"},
+   {id:"ma1",k:"opt",z:"bye",sm:1,h:"Babysit her siblings.",p:"Her mom won't let me help."},
+   {id:"ma2",k:"opt",z:"bye",sm:1,h:"Teach her the camera.",p:"“Too expensive. We can't take it.”"},
+   {id:"ma3",k:"opt",z:"bye",sm:1,h:"Help Maizai.",p:"A grave, a pen or training."}],to:{g1:["e1"],g2:["e2"],g3:["e3"],ma1:["e4"],ma2:["e5"],ma3:["e6","e7","e8"]}},
+ {label:"Each plan leads to its own ending",cls:"ends",n:[
+   {id:"e1",k:"end",z:"city",who:"Ending",h:"A Table for Everyone"},
+   {id:"e2",k:"end",z:"city",who:"Ending",h:"The Book She Chose"},
+   {id:"e3",k:"end",z:"city",who:"Ending",h:"The School Bus"},
+   {id:"e4",k:"end",z:"city",who:"Ending",h:"Next Time You Come"},
+   {id:"e5",k:"end",z:"city",who:"Ending",h:"Her Turn to Shoot"},
+   {id:"e6",k:"end",z:"city",who:"Ending · pen",h:"Under the Plum Tree"},
+   {id:"e7",k:"end",z:"city",who:"Ending · leash",h:"Most of the Time"},
+   {id:"e8",k:"end",z:"city",who:"Ending · grave",h:"The Mountain Knows"}],to:{e1:["a8"],e2:["a8"],e3:["a8"],e4:["a8"],e5:["a8"],e6:["a8"],e7:["a8"],e8:["a8"]}},
+
+ {act:"Shared by every ending",day:["Day 30 →","leaving, then the city"]},
+ {n:[{id:"a8",z:"bye",w:"wide",who:"Leaving morning",h:"Who sees me off"}]},
+ {n:[{id:"dv",z:"city",w:"wide",who:"Back in the city",h:"Developing the film"}]},
+ {label:"Film contest",n:[
+   {id:"fs1",k:"opt",z:"city",h:"Ask Mai first."},
+   {id:"fs2",k:"opt",z:"city",h:"Just pick the photos."}]},
+ {n:[{id:"fin",z:"city",w:"wide",who:"Finale",h:"“I don't even know how I'm supposed to remember you.”"}]}
+];
+
+const ECHO=[
+ {flag:"greeted_villagers",c:"#ffb454",side:"L",lane:0,from:["gv1"],to:["ac1"]},
+ {flag:"photos",c:"#ffd76a",side:"L",lane:1,from:["cam1"],to:["fs1"],dash:1},
+ {flag:"dog",c:"#9ee0c4",side:"R",lane:0,from:["s"],to:["ma3"]},
+ {flag:"lie",c:"#ff6b5e",side:"R",lane:1,from:["lie2"],to:["ma3"]},
+ {flag:"promise",c:"#d9c8f0",side:"R",lane:2,from:["mai"],to:["fin"]},
+];
+
+const flow=document.getElementById("flow");
+const esc=s=>String(s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+const rows=[];
+for(const r of R){
+  if(r.act){
+    const a=document.createElement("div");a.className="act";
+    a.innerHTML=`<span>${esc(r.act)}</span>`;
+    flow.appendChild(a);
+    if(r.day){const d=document.createElement("div");d.className="day";d.innerHTML=`<b>${esc(r.day[0])}</b>${esc(r.day[1])}`;a.appendChild(d);
+      const dot=document.createElement("div");dot.className="dot";a.appendChild(dot);}
+    continue;
+  }
+  const row=document.createElement("div");row.className="row "+(r.cls||"");
+  if(r.label){const l=document.createElement("div");l.className="rowlabel";l.innerHTML=`<span>${esc(r.label)}</span>`;row.appendChild(l);}
+  for(const n of r.n){
+    const el=document.createElement("div");
+    const k=n.k||"scene";
+    if(k==="dot"){el.className="jdot";el.id=n.id;row.appendChild(el);continue;}
+    el.className=`node ${k} ${n.w||""} ${n.sm?"sm":""}`;el.id=n.id;
+    const z=Z[{scene:"pre",opt:"school",cond:"rain",game:"hill",end:"bye"}[k]||"pre"];el.style.setProperty("--zc",`var(${z[0]})`);el.style.setProperty("--zd",`var(${z[1]})`);
+    const who=n.who||({opt:"your choice",cond:"condition",game:"minigame",photo:"📷",end:"ending"}[k]||ZN[n.z]);
+    let h=`<div class="who">${esc(who)}</div><h4>${esc(n.h)}</h4>`;
+    if(n.p)h+=`<p>${esc(n.p)}</p>`;
+    if(n.v)h+=`<div class="var">${n.v.map(([a,b])=>`<div><code>${esc(a)}</code>　${esc(b)}</div>`).join("")}</div>`;
+    if(n.t)h+=`<div class="tags">${n.t.map(([t,s])=>`<span class="tag ${{s:"set",r:"read",up:"up",down:"down",t:"timer",f:"film"}[t]}">${t==="s"?"set ":t==="r"?"reads ":t==="t"?"⏱ ":""}${esc(s)}</span>`).join("")}</div>`;
+    el.innerHTML=h;row.appendChild(el);
+  }
+  flow.appendChild(row);rows.push(r);
+}
+/* legend */
+const lg=document.getElementById("legend");
+let L="";
+L+=`
+<span class="sw"><i class="k" style="background:var(--z-pre)"></i>Scene</span>
+<span class="sw"><i class="k" style="border:2.5px solid var(--z-school-d);background:var(--z-school)"></i>Your choice</span>
+<span class="sw"><i class="k" style="border:1.6px dashed var(--z-rain);background:color-mix(in srgb,var(--z-rain) 60%,var(--bg2))"></i>Condition</span>
+<span class="sw"><i class="k" style="outline:2px solid var(--z-hill-d);outline-offset:2px;background:var(--z-hill)"></i>Minigame</span>
+<span class="sw"><i class="k" style="background:#f6efe2;border-left:5px solid var(--z-bye-d);border-right:5px solid var(--z-bye-d)"></i>Ending</span>
+<span class="div"></span>
+<span class="sw"><span class="tag up">trust +1</span><span class="tag down">trust −2</span><span class="tag timer">⏱ 9s</span></span>
+<span class="div"></span>
+<span class="sw"><svg width="34" height="10"><path d="M0 5H34" stroke="#ffb454" stroke-width="2.4"/></svg>Earlier choice read later</span>
+<span class="sw"><svg width="34" height="10"><path d="M0 5H34" stroke="#7fd3ff" stroke-width="2.4" stroke-dasharray="5 4"/></svg>Unlocks an option / condition</span>`;
+lg.innerHTML=L;
+
+/* wires */
+const svg=document.getElementById("wires"),map=document.getElementById("map");
+function draw(){
+  const mr=map.getBoundingClientRect();
+  svg.setAttribute("width",map.scrollWidth);svg.setAttribute("height",map.scrollHeight);
+  const box=id=>{const r=document.getElementById(id).getBoundingClientRect();return{l:r.left-mr.left,r:r.right-mr.left,t:r.top-mr.top,b:r.bottom-mr.top,cx:(r.left+r.right)/2-mr.left,cy:(r.top+r.bottom)/2-mr.top};};
+  let out=`<defs>`;
+  const cols=["#6f8597",...ECHO.map(e=>e.c)];
+  cols.forEach((c,i)=>out+=`<marker id="m${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`);
+  out+=`</defs>`;
+  // sequential edges
+  for(let i=0;i<rows.length-1;i++){
+    const a=rows[i],b=rows[i+1];
+    for(const n of a.n){
+      const targets=(a.to&&a.to[n.id])||b.n.map(x=>x.id);
+      for(const t of targets){
+        const s=box(n.id),d=box(t);
+        const y1=s.b,y2=d.t-2,my=(y1+y2)/2;
+        out+=`<path d="M${s.cx} ${y1}C${s.cx} ${my},${d.cx} ${my},${d.cx} ${y2}" fill="none" stroke="#6f8597" stroke-width="1.4" opacity=".85" marker-end="url(#m0)"/>`;
+      }
+    }
+  }
+  // echo arcs
+  const fr=flow.getBoundingClientRect();const FL=fr.left-mr.left,FR=fr.right-mr.left;
+  ECHO.forEach((e,i)=>{
+    const lx=e.side==="L"?FL-14-e.lane*15:FR+14+e.lane*15;
+    for(const f of e.from)for(const t of e.to){
+      const s=box(f),d=box(t);
+      const sx=e.side==="L"?s.l:s.r,dx=e.side==="L"?d.l-3:d.r+3;
+      const sy=s.cy+(i%3-1)*6,dy=d.cy+(i%3-1)*7;
+      const r=10,dir=e.side==="L"?-1:1;
+      const p=`M${sx} ${sy}H${lx-dir*r}Q${lx} ${sy} ${lx} ${sy+r}V${dy-r}Q${lx} ${dy} ${lx-dir*r} ${dy}H${dx}`;
+      out+=`<path d="${p}" fill="none" stroke="${e.c}" stroke-width="2.2" ${e.dash?'stroke-dasharray="6 5"':''} opacity=".9" marker-end="url(#m${i+1})"/>`;
+    }
+    // flag label on lane
+    const s=box(e.from[0]);
+    out+=`<text x="${lx}" y="${s.cy+40}" fill="${e.c}" font-family="JetBrains Mono" font-size="10" transform="rotate(-90 ${lx} ${s.cy+40})" text-anchor="end" dy="-4">${e.flag}</text>`;
+  });
+  svg.innerHTML=out;
+}
+document.fonts.ready.then(draw);window.addEventListener("resize",draw);setTimeout(draw,600);
+</script>
+</body>
+</html>
