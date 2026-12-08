@@ -41,7 +41,7 @@ The game asks two questions and does not answer them:
 
 ## The world
 
-The backgrounds come from photos taken on a real volunteer-teaching trip: cornfields, the river bend, plum trees in Mai's yard. The characters are drawn in a deliberately simple, hand-made style.
+The backgrounds are made from real photographs: cornfields, the river bend, plum trees in Mai's yard. The characters are drawn in a deliberately simple, hand-made style.
 
 <p align="center"><img src="docs/readme/places.jpg" alt="Three backgrounds: a cornfield against the sun, a river bend between hills, a plum tree" width="820"></p>
 
