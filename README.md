@@ -55,4 +55,4 @@ This repository holds the Ren'Py web build that runs on GitHub Pages. Open [the 
 
 ## Credits
 
-Written, photographed and designed by Paprika Chen for CS 337G. Built with [Ren'Py](https://www.renpy.org/).
+Made by Paprika Chen and Emma K Wong for CS 337G. Background photo credits are on the game's About page. Built with [Ren'Py](https://www.renpy.org/).

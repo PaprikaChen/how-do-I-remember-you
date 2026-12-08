@@ -55,4 +55,4 @@
 
 ## 制作
 
-编剧、摄影与设计：Paprika Chen（CS 337G 课程作品）。使用 [Ren'Py](https://www.renpy.org/) 制作。
+制作：Paprika Chen、Emma K Wong（CS 337G 课程作品）。背景照片的出处见游戏里的“关于”页。使用 [Ren'Py](https://www.renpy.org/) 制作。
